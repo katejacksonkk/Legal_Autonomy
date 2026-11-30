@@ -7,6 +7,10 @@
  *   template.pdf         the blank HMRC template used for that batch
  *   batch.json           CertificateInput[] (signaturePng omitted)
  *   expected/*.pdf       the known-good PDFs from the Python skill
+ *   superseded.json      optional: [{ "page": 1, "y": 279 }, ...] baselines where
+ *                        the engine deliberately differs from the old output
+ *                        (EIS3 one-digit-per-square recalibration). Text on
+ *                        those rows is excluded from both sides.
  *
  * For every expected PDF, the TypeScript engine's output must contain the same
  * text runs at the same positions (±0.5pt). Text-run comparison rather than a
@@ -38,6 +42,14 @@ describe.skipIf(cases.length === 0)("regression vs known-good Python output", ()
       const batch: CertificateInput[] = JSON.parse(readFileSync(join(dir, "batch.json"), "utf8"));
       const k = (i: TextItem) => `${i.page}|${i.str}|${Math.round(i.x * 2) / 2}|${Math.round(i.y * 2) / 2}`;
       const templateItems = new Set((await extractText(template)).map(k));
+      const supersededPath = join(dir, "superseded.json");
+      const superseded: { page: number; y: number }[] = existsSync(supersededPath)
+        ? JSON.parse(readFileSync(supersededPath, "utf8"))
+        : [];
+      const keep = (key: string) => {
+        const [page, , , y] = key.split("|");
+        return !superseded.some((r) => r.page === Number(page) && r.y === Number(y));
+      };
 
       const generated = await generateBatch(template, batch);
       const expectedFiles = readdirSync(join(dir, "expected")).filter((f) => f.endsWith(".pdf"));
@@ -50,8 +62,9 @@ describe.skipIf(cases.length === 0)("regression vs known-good Python output", ()
         const tag = `_${inv.firstName}_${inv.surname}_`.replace(/\s+/g, "_");
         const match = expectedFiles.filter((f) => f.includes(tag));
         expect(match, `known-good file for ${tag}`).toHaveLength(1);
-        const want = await overlayItems(readFileSync(join(dir, "expected", match[0])), templateItems);
-        const got = await overlayItems(g.pdf, templateItems);
+        const want = (await overlayItems(readFileSync(join(dir, "expected", match[0])), templateItems)).filter(keep);
+        const got = (await overlayItems(g.pdf, templateItems)).filter(keep);
+        expect(want.length, "known-good has overlay text").toBeGreaterThan(0);
         expect(got, g.filename).toEqual(want);
       }
     });
