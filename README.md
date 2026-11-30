@@ -38,7 +38,17 @@ Checked against the real blank templates, not just the coordinate list:
 - **EIS3 dates and page 3 amount recalibrated.** The skill wrote EIS3 dates as `DD` / `MM` / `YYYY` strings, which straddle the square borders on the real 03/20 form, and wrote the page 3 subscription as `£10000.00` across the digit boxes. Spec §6 requires one digit per square, so these now use digit grids measured from the template's own box geometry (baselines unchanged). Expect the EIS regression comparison to differ on exactly these fields.
 - **EIS3 Knowledge Intensive = Yes** box measured from the template at (340, 295); the skill only gave "No".
 - **SEIS3 page 3 amount boxes:** the template has 8 digit boxes after £, so the skill's 9th origin (x=186) is dropped. Digits fill from the left.
+- **Nominal value always printed with a £** ("0.0001" → "£0.0001"), per Kate. The old outputs had no £.
 - **SEIS3 template file** supplied as `SEIS3_Certificate_v1.0.pdf`; its footer reads HMRC 10/18, matching the calibration.
+
+## Regression status
+
+| Case | Scheme | Result |
+|---|---|---|
+| LOTD | SEIS3 | Identical to the known-good, except the nominal value now has a £ (pixel-identical before that change) |
+| SilkFred | EIS3 | Identical except the deliberate changes: digit-per-square dates, page 3 amount, £ on nominal value |
+
+Case data lives outside git (project folder); see `test/regression/regression.test.ts`.
 
 ## Deploy (later)
 

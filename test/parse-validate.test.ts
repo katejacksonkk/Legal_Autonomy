@@ -80,3 +80,12 @@ describe("validation (spec §5)", () => {
     );
   });
 });
+
+describe("nominal value", () => {
+  it("always prints with a £", async () => {
+    const { nominalWithPound } = await import("../src/engine");
+    expect(nominalWithPound("0.0001")).toBe("£0.0001");
+    expect(nominalWithPound("£0.0001")).toBe("£0.0001");
+    expect(nominalWithPound(" £ 0.01 ")).toBe("£0.01");
+  });
+});

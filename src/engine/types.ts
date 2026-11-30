@@ -29,7 +29,7 @@ export interface Company {
   addressLines: string[];
   postcode: string;
   shareDescription: string;
-  /** As printed, e.g. "£0.0001". */
+  /** e.g. "0.0001" or "£0.0001"; always printed with a £. */
   nominalValue: string;
 }
 

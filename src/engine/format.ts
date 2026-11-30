@@ -17,6 +17,12 @@ export function poundsWithPence(amount: number): string {
   return `£${amount.toFixed(2)}`;
 }
 
+/** Nominal value always printed with a £ (Kate, 30 Nov 2026): "0.0001" → "£0.0001". */
+export function nominalWithPound(raw: string): string {
+  const v = raw.trim().replace(/^£\s*/, "");
+  return v ? `£${v}` : "";
+}
+
 /** Whole pounds as a digit string, for the boxed SEIS3 claim-form amount. */
 export function wholePoundsDigits(amount: number): string {
   return String(Math.floor(amount));

@@ -7,7 +7,7 @@
  *   template.pdf         the blank HMRC template used for that batch
  *   batch.json           CertificateInput[] (signaturePng omitted)
  *   expected/*.pdf       the known-good PDFs from the Python skill
- *   superseded.json      optional: [{ "page": 1, "y": 279 }, ...] baselines where
+ *   superseded.json      optional: [{ "page": 1, "y": 279, "x"?: 50 }, ...] baselines (or single positions) where
  *                        the engine deliberately differs from the old output
  *                        (EIS3 one-digit-per-square recalibration). Text on
  *                        those rows is excluded from both sides.
@@ -43,12 +43,14 @@ describe.skipIf(cases.length === 0)("regression vs known-good Python output", ()
       const k = (i: TextItem) => `${i.page}|${i.str}|${Math.round(i.x * 2) / 2}|${Math.round(i.y * 2) / 2}`;
       const templateItems = new Set((await extractText(template)).map(k));
       const supersededPath = join(dir, "superseded.json");
-      const superseded: { page: number; y: number }[] = existsSync(supersededPath)
+      const superseded: { page: number; y: number; x?: number }[] = existsSync(supersededPath)
         ? JSON.parse(readFileSync(supersededPath, "utf8"))
         : [];
       const keep = (key: string) => {
-        const [page, , , y] = key.split("|");
-        return !superseded.some((r) => r.page === Number(page) && r.y === Number(y));
+        const [page, , x, y] = key.split("|");
+        return !superseded.some(
+          (r) => r.page === Number(page) && r.y === Number(y) && (r.x === undefined || r.x === Number(x)),
+        );
       };
 
       const generated = await generateBatch(template, batch);

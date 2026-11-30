@@ -1,7 +1,7 @@
 import { PDFDocument, StandardFonts } from "pdf-lib";
 import { EIS3_03_20 as C } from "./coordinates";
 import { digitSquares, lines, signatureImage, text } from "./draw";
-import { certificateFilename, dateDigits, poundsWithPence, wholePoundsDigits } from "./format";
+import { certificateFilename, nominalWithPound, dateDigits, poundsWithPence, wholePoundsDigits } from "./format";
 import type { CertificateInput, GeneratedCertificate } from "./types";
 import { assertTemplateShape } from "./shape";
 
@@ -29,7 +29,7 @@ export async function generateEis3(
   lines(p1, font, C.page1.address, inv.addressLines);
   text(p1, font, C.page1.postcode, inv.postcode);
   text(p1, font, C.page1.shareDescription, co.shareDescription);
-  text(p1, font, C.page1.nominalValue, co.nominalValue);
+  text(p1, font, C.page1.nominalValue, nominalWithPound(co.nominalValue));
   text(p1, font, C.page1.numberOfShares, String(inv.numberOfShares));
   text(p1, font, C.page1.amountSubscribed, poundsWithPence(inv.amountInvested));
   digitSquares(p1, font, C.page1.issueDate, dateDigits(a.issueDate));
