@@ -1,0 +1,53 @@
+/**
+ * Regression against the known-good Python outputs (spec §3: SilkFred + LOTD).
+ *
+ * Each case lives in test/regression/cases/<name>/ (git-ignored: real investor
+ * data must never be committed, especially while the repo is public):
+ *
+ *   template.pdf         the blank HMRC template used for that batch
+ *   batch.json           CertificateInput[] (signaturePng omitted)
+ *   expected/*.pdf       the known-good PDFs from the Python skill
+ *
+ * For every expected PDF, the TypeScript engine's output must contain the same
+ * text runs at the same positions (±0.5pt). Text-run comparison rather than a
+ * byte diff, because reportlab and pdf-lib serialise PDFs differently while
+ * placing identical glyphs. A pixel diff is added once the real files are in.
+ */
+import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+import { describe, expect, it } from "vitest";
+import { generateBatch, type CertificateInput } from "../../src/engine";
+import { extractText, type TextItem } from "../helpers/extract";
+
+const CASES = join(__dirname, "cases");
+const cases = existsSync(CASES)
+  ? readdirSync(CASES, { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name)
+  : [];
+
+/** Overlay text only: drop anything already printed on the blank template. */
+async function overlayItems(pdf: Uint8Array, templateItems: Set<string>): Promise<string[]> {
+  const k = (i: TextItem) => `${i.page}|${i.str}|${Math.round(i.x * 2) / 2}|${Math.round(i.y * 2) / 2}`;
+  return (await extractText(pdf)).map(k).filter((s) => !templateItems.has(s)).sort();
+}
+
+describe.skipIf(cases.length === 0)("regression vs known-good Python output", () => {
+  for (const name of cases) {
+    it(name, async () => {
+      const dir = join(CASES, name);
+      const template = readFileSync(join(dir, "template.pdf"));
+      const batch: CertificateInput[] = JSON.parse(readFileSync(join(dir, "batch.json"), "utf8"));
+      const k = (i: TextItem) => `${i.page}|${i.str}|${Math.round(i.x * 2) / 2}|${Math.round(i.y * 2) / 2}`;
+      const templateItems = new Set((await extractText(template)).map(k));
+
+      const generated = await generateBatch(template, batch);
+      const expectedFiles = readdirSync(join(dir, "expected")).filter((f) => f.endsWith(".pdf"));
+      expect(generated.map((g) => g.filename).sort()).toEqual(expectedFiles.sort());
+
+      for (const g of generated) {
+        const want = await overlayItems(readFileSync(join(dir, "expected", g.filename)), templateItems);
+        const got = await overlayItems(g.pdf, templateItems);
+        expect(got, g.filename).toEqual(want);
+      }
+    });
+  }
+});
