@@ -7,11 +7,6 @@ export function dateDigits(d: CalendarDate): string {
   return `${pad2(d.day)}${pad2(d.month)}${String(d.year).padStart(4, "0")}`;
 }
 
-/** [DD, MM, YYYY] for templates that take the date in three groups. */
-export function dateGroups(d: CalendarDate): [string, string, string] {
-  return [pad2(d.day), pad2(d.month), String(d.year)];
-}
-
 /** "DD-MM-YYYY" for filenames. */
 export function dateForFilename(d: CalendarDate): string {
   return `${pad2(d.day)}-${pad2(d.month)}-${d.year}`;

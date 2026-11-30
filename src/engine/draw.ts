@@ -1,5 +1,5 @@
 import { PDFDocument, PDFFont, PDFPage, rgb } from "pdf-lib";
-import { DIGIT_OFFSET, FONT_SIZE, type Box, type DateGroupsPos, type Point } from "./coordinates";
+import { DIGIT_OFFSET, FONT_SIZE, type Box, type Point } from "./coordinates";
 
 const BLACK = rgb(0, 0, 0);
 
@@ -25,17 +25,6 @@ export function digitSquares(
     throw new Error(`"${digits}" has ${digits.length} digits but only ${grid.xs.length} squares`);
   }
   [...digits].forEach((d, i) => text(page, font, [grid.xs[i] + DIGIT_OFFSET, grid.y], d));
-}
-
-export function dateGroups(
-  page: PDFPage,
-  font: PDFFont,
-  pos: DateGroupsPos,
-  [dd, mm, yyyy]: [string, string, string],
-): void {
-  text(page, font, pos.dd, dd);
-  text(page, font, pos.mm, mm);
-  text(page, font, pos.yyyy, yyyy);
 }
 
 /**

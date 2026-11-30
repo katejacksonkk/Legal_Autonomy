@@ -1,7 +1,7 @@
 import { PDFDocument, StandardFonts } from "pdf-lib";
 import { EIS3_03_20 as C } from "./coordinates";
-import { dateGroups, lines, signatureImage, text } from "./draw";
-import { certificateFilename, dateGroups as groups, poundsWithPence } from "./format";
+import { digitSquares, lines, signatureImage, text } from "./draw";
+import { certificateFilename, dateDigits, poundsWithPence, wholePoundsDigits } from "./format";
 import type { CertificateInput, GeneratedCertificate } from "./types";
 import { assertTemplateShape } from "./shape";
 
@@ -14,11 +14,6 @@ export async function generateEis3(
   if (a.scheme !== "EIS") throw new Error("generateEis3 called with a non-EIS authorisation");
   if (a.knowledgeIntensive === undefined) {
     throw new Error("EIS3 needs the Knowledge Intensive answer from the EIS2");
-  }
-  if (a.knowledgeIntensive && !C.page1.knowledgeIntensiveYes) {
-    throw new Error(
-      "Knowledge Intensive = Yes is not calibrated on the EIS3 03/20 template yet; refusing to guess the box position",
-    );
   }
 
   const doc = await PDFDocument.load(templateBytes);
@@ -37,14 +32,14 @@ export async function generateEis3(
   text(p1, font, C.page1.nominalValue, co.nominalValue);
   text(p1, font, C.page1.numberOfShares, String(inv.numberOfShares));
   text(p1, font, C.page1.amountSubscribed, poundsWithPence(inv.amountInvested));
-  dateGroups(p1, font, C.page1.issueDate, groups(a.issueDate));
-  dateGroups(p1, font, C.page1.terminationDate, groups(a.terminationDate));
+  digitSquares(p1, font, C.page1.issueDate, dateDigits(a.issueDate));
+  digitSquares(p1, font, C.page1.terminationDate, dateDigits(a.terminationDate));
   text(p1, font, C.page1.valueReceived, poundsWithPence(a.valueReceived));
   text(p1, font, C.page1.uir, a.uir);
   text(
     p1,
     font,
-    a.knowledgeIntensive ? C.page1.knowledgeIntensiveYes! : C.page1.knowledgeIntensiveNo,
+    a.knowledgeIntensive ? C.page1.knowledgeIntensiveYes : C.page1.knowledgeIntensiveNo,
     "X",
   );
   text(p1, font, C.page1.companyName, co.name);
@@ -53,18 +48,18 @@ export async function generateEis3(
   if (sig) {
     text(p1, font, C.page1.representativeName, sig.name);
     text(p1, font, C.page1.capacity, sig.capacity);
-    dateGroups(p1, font, C.page1.dateSigned, groups(sig.dateSigned));
+    digitSquares(p1, font, C.page1.dateSigned, dateDigits(sig.dateSigned));
     await signatureImage(doc, p1, C.page1.signature, sig.signaturePng);
   }
 
   // Page 2 — notes: nothing to fill.
 
   // Page 3 — claim form (company-known facts only)
-  text(p3, font, C.page3.subscription, poundsWithPence(inv.amountInvested));
+  digitSquares(p3, font, C.page3.subscriptionBoxes, wholePoundsDigits(inv.amountInvested));
   text(p3, font, C.page3.companyName, co.name);
   text(p3, font, C.page3.numberOfShares, String(inv.numberOfShares));
   text(p3, font, C.page3.shareType, co.shareDescription);
-  dateGroups(p3, font, C.page3.issueDate, groups(a.issueDate));
+  digitSquares(p3, font, C.page3.issueDate, dateDigits(a.issueDate));
   text(p3, font, C.page3.uir, a.uir);
 
   // Page 4 — declaration, ALL CAPS

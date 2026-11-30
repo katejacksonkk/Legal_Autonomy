@@ -17,7 +17,7 @@ event log. Claude API for extraction; `pdf-lib` for deterministic PDF generation
 | `src/engine/` | PDF engine. `coordinates.ts` is the calibrated map ported verbatim from the skills; `seis3.ts` / `eis3.ts` fill the templates; `parse.ts` + `validate.ts` implement spec §4–§5 rules |
 | `src/config/flags.ts` | Feature flags (`payments` off, `signature` on, per-scheme), set in `wrangler.toml` `[vars]` |
 | `migrations/` | D1 schema (orders + events; no investor PII) |
-| `templates/` | Blank HMRC templates (to be added) |
+| `templates/` | Blank official HMRC templates (SEIS3 10/18, EIS3 03/20), hash-checked at generation |
 | `test/` | Engine placement tests + regression harness for the known-good Python outputs |
 
 ## Commands
@@ -31,11 +31,14 @@ npm run sample -- --seis templates/SEIS3_HMRC_10-18.pdf --eis templates/EIS3_HMR
 npm run dev            # local Worker at http://localhost:8787
 ```
 
-## Known gaps in the engine (from the source skills)
+## Deviations from the source skills (30 Nov 2026)
 
-- **EIS3 Knowledge Intensive = Yes**: the skill gives only the "No" box (391, 295). The engine refuses KI = Yes until the Yes box is calibrated on a real template.
-- **SEIS3 page 3 boxed subscription**: digits fill the boxes left to right from the first box. Confirm against the regression set.
-- **Template hashes**: `src/engine/templates.ts` refuses unknown templates; hashes are added when the blank PDFs are committed.
+Checked against the real blank templates, not just the coordinate list:
+
+- **EIS3 dates and page 3 amount recalibrated.** The skill wrote EIS3 dates as `DD` / `MM` / `YYYY` strings, which straddle the square borders on the real 03/20 form, and wrote the page 3 subscription as `£10000.00` across the digit boxes. Spec §6 requires one digit per square, so these now use digit grids measured from the template's own box geometry (baselines unchanged). Expect the EIS regression comparison to differ on exactly these fields.
+- **EIS3 Knowledge Intensive = Yes** box measured from the template at (340, 295); the skill only gave "No".
+- **SEIS3 page 3 amount boxes:** the template has 8 digit boxes after £, so the skill's 9th origin (x=186) is dropped. Digits fill from the left.
+- **SEIS3 template file** supplied as `SEIS3_Certificate_v1.0.pdf`; its footer reads HMRC 10/18, matching the calibration.
 
 ## Deploy (later)
 
