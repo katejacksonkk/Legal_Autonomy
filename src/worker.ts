@@ -1,3 +1,4 @@
+import { createJob } from "./api/jobs";
 import { readFlags, type FlagEnv } from "./config/flags";
 
 export interface Env extends FlagEnv {
@@ -23,9 +24,11 @@ export default {
     if (url.pathname === "/api/flags") {
       return json(readFlags(env));
     }
+    if (url.pathname === "/api/jobs" && request.method === "POST") {
+      return createJob(request, env);
+    }
     if (url.pathname.startsWith("/api/")) {
-      // Upload, extraction, review, sign, checkout and generate routes land in
-      // the next PRs.
+      // Review, sign, checkout and generate routes land next.
       return json({ error: "not_found" }, 404);
     }
 

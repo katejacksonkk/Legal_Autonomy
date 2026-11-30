@@ -11,11 +11,15 @@
     "test": "vitest run",
     "sample": "tsx scripts/generate-sample.ts",
     "template:hash": "tsx scripts/template-hash.ts",
+    "try:extract": "tsx scripts/try-extraction.ts",
     "db:migrate:local": "wrangler d1 migrations apply legal-autonomy --local",
     "db:migrate:remote": "wrangler d1 migrations apply legal-autonomy --remote"
   },
   "dependencies": {
-    "pdf-lib": "1.17.1"
+    "@anthropic-ai/sdk": "^1.14.0",
+    "fflate": "^0.8.2",
+    "pdf-lib": "1.17.1",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^5.20261127.1",
