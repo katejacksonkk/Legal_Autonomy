@@ -4,5 +4,6 @@ node_modules/
 out/
 *.log
 # Real client documents and generated certificates never go in git
-test/regression/cases/*/input/
+test/regression/cases/*
+!test/regression/cases/.gitkeep
 samples/

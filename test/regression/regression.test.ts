@@ -41,10 +41,16 @@ describe.skipIf(cases.length === 0)("regression vs known-good Python output", ()
 
       const generated = await generateBatch(template, batch);
       const expectedFiles = readdirSync(join(dir, "expected")).filter((f) => f.endsWith(".pdf"));
-      expect(generated.map((g) => g.filename).sort()).toEqual(expectedFiles.sort());
+      expect(generated.length).toBe(expectedFiles.length);
 
-      for (const g of generated) {
-        const want = await overlayItems(readFileSync(join(dir, "expected", g.filename)), templateItems);
+      // Pair by investor: the hand-made filenames sometimes shortened the company
+      // name (e.g. "LOTD" for "LOTD Group Limited"), so match on _First_Surname_.
+      for (const [i, g] of generated.entries()) {
+        const inv = batch[i].investor;
+        const tag = `_${inv.firstName}_${inv.surname}_`.replace(/\s+/g, "_");
+        const match = expectedFiles.filter((f) => f.includes(tag));
+        expect(match, `known-good file for ${tag}`).toHaveLength(1);
+        const want = await overlayItems(readFileSync(join(dir, "expected", match[0])), templateItems);
         const got = await overlayItems(g.pdf, templateItems);
         expect(got, g.filename).toEqual(want);
       }
