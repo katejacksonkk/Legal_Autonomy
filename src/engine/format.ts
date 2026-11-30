@@ -51,7 +51,8 @@ export function certificateFilename(
   const clean = (s: string) =>
     s
       .trim()
-      .replace(/[\\/:*?"<>|]/g, "")
+      .replace(/&/g, " and ")
+      .replace(/[^\p{L}\p{N}\s'-]/gu, "")
       .replace(/\s+/g, "_");
   return `${scheme}3_${clean(company)}_${clean(firstName)}_${clean(surname)}_${dateForFilename(issueDate)}.pdf`;
 }

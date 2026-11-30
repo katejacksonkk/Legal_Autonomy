@@ -89,3 +89,12 @@ describe("nominal value", () => {
     expect(nominalWithPound(" £ 0.01 ")).toBe("£0.01");
   });
 });
+
+describe("filenames", () => {
+  it("keeps filenames safe: & becomes 'and', other punctuation dropped", async () => {
+    const { certificateFilename } = await import("../src/engine");
+    expect(certificateFilename("SEIS", "Harbour & Loom Ltd.", "Grace", "O'Kafor", { day: 14, month: 10, year: 2026 })).toBe(
+      "SEIS3_Harbour_and_Loom_Ltd_Grace_O'Kafor_14-10-2026.pdf",
+    );
+  });
+});
