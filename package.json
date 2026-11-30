@@ -1,0 +1,33 @@
+{
+  "name": "legal-autonomy",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Legal Autonomy Product 1: HMRC SEIS3/EIS3 certificate generator",
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "sample": "tsx scripts/generate-sample.ts",
+    "template:hash": "tsx scripts/template-hash.ts",
+    "try:extract": "tsx scripts/try-extraction.ts",
+    "db:migrate:local": "wrangler d1 migrations apply legal-autonomy --local",
+    "db:migrate:remote": "wrangler d1 migrations apply legal-autonomy --remote"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.14.0",
+    "fflate": "^0.8.2",
+    "pdf-lib": "1.17.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261127.1",
+    "@types/node": "^22.20.7",
+    "pdfjs-dist": "^5.4.0",
+    "tsx": "^4.19.0",
+    "typescript": "^5.6.0",
+    "vitest": "^3.2.0",
+    "wrangler": "^4.40.0"
+  }
+}
